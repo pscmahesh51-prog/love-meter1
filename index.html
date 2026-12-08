@@ -3,35 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Love Meter Calculator</title>
-    <!-- Bootstrap 5 CSS CDN -->
-    <link href="https://jsdelivr.net" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://jsdelivr.net">
-    
+    <title>Offline Love Meter</title>
     <style>
-        /* Custom CSS */
+        /* Reset & Base Layout (Bootstrap 5 style offline equivalent) */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
         body {
+            margin: 0;
             background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            padding: 1rem;
         }
 
+        /* Card Container */
         .love-card {
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.96);
             border-radius: 20px;
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
-            max-width: 480px;
+            max-width: 460px;
             width: 100%;
-            padding: 2.5rem;
+            padding: 2.5rem 2rem;
+            text-align: center;
         }
 
+        /* Animated SVG Heart */
         .heart-icon {
-            color: #e63946;
-            font-size: 3rem;
+            width: 52px;
+            height: 52px;
+            fill: #e63946;
             animation: pulse 1.5s infinite;
             display: inline-block;
         }
@@ -42,93 +47,213 @@
             100% { transform: scale(1); }
         }
 
+        h2 {
+            margin: 0.5rem 0 0.25rem;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .subtitle {
+            margin: 0 0 1.5rem;
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+
+        /* Form Elements */
+        .form-group {
+            text-align: left;
+            margin-bottom: 1rem;
+        }
+
+        .form-group.mb-large {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #212529;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1.1rem;
+            border: 1px solid #ced4da;
+            border-radius: 0.5rem;
+            outline: none;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        input[type="text"]:focus {
+            border-color: #ff4d6d;
+            box-shadow: 0 0 0 0.25rem rgba(255, 77, 109, 0.25);
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
         .btn-love {
             background: linear-gradient(45deg, #e63946, #ff4d6d);
             border: none;
             color: white;
             font-weight: 600;
+            font-size: 1.1rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
             transition: transform 0.2s, box-shadow 0.2s;
         }
 
         .btn-love:hover {
             background: linear-gradient(45deg, #d62828, #e63946);
-            color: white;
             transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(230, 57, 70, 0.4);
         }
 
+        .btn-reset {
+            background: transparent;
+            border: 1px solid #6c757d;
+            color: #6c757d;
+            font-size: 0.875rem;
+            padding: 0.45rem 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-reset:hover {
+            background: #6c757d;
+            color: white;
+        }
+
+        /* Alert */
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #842029;
+            border: 1px solid #f5c2c7;
+            border-radius: 0.5rem;
+            padding: 0.6rem 1rem;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+        }
+
+        /* Result Section */
+        .result-section {
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .couple-title {
+            margin: 0 0 1rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #495057;
+        }
+
+        /* Striped Animated Progress Bar */
         .progress {
             height: 28px;
             border-radius: 15px;
             background-color: #ffe5ec;
+            overflow: hidden;
+            margin-bottom: 1rem;
         }
 
         .progress-bar {
-            background: linear-gradient(45deg, #ff4d6d, #e63946);
+            height: 100%;
+            background-color: #e63946;
+            background-image: linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.2) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(255, 255, 255, 0.2) 50%,
+                rgba(255, 255, 255, 0.2) 75%,
+                transparent 75%,
+                transparent
+            );
+            background-size: 1rem 1rem;
+            color: white;
             font-weight: bold;
             font-size: 1rem;
-            transition: width 1s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: width 0.8s ease-in-out;
+            animation: progress-stripes 1s linear infinite;
+        }
+
+        @keyframes progress-stripes {
+            0% { background-position: 1rem 0; }
+            100% { background-position: 0 0; }
+        }
+
+        .love-message {
+            margin: 0;
+            font-weight: 600;
+            font-size: 1.15rem;
+            color: #212529;
+        }
+
+        .d-none {
+            display: none !important;
         }
     </style>
 </head>
 <body>
 
-    <div class="container px-3">
-        <div class="love-card mx-auto text-center">
-            <!-- Header -->
-            <div class="mb-3">
-                <i class="bi bi-heart-fill heart-icon"></i>
-                <h2 class="fw-bold text-dark mt-2">Love Meter</h2>
-                <p class="text-muted small">Enter two names to calculate your compatibility score</p>
+    <div class="love-card">
+        <!-- Offline Inline SVG Heart Icon -->
+        <svg class="heart-icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path fill-rule="evenodd" d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314z"/>
+        </svg>
+        <h2>Love Meter</h2>
+        <p class="subtitle">Enter two names to test your random love score</p>
+
+        <!-- Input Form -->
+        <form id="loveForm" novalidate>
+            <div class="form-group">
+                <label for="name1">First Person's Name</label>
+                <input type="text" id="name1" placeholder="e.g., Romeo" required>
             </div>
 
-            <!-- Input Form -->
-            <form id="loveForm" novalidate>
-                <div class="mb-3 text-start">
-                    <label for="name1" class="form-label fw-semibold">First Person's Name</label>
-                    <input type="text" class="form-control form-control-lg" id="name1" placeholder="e.g., Romeo" required>
-                </div>
-
-                <div class="mb-4 text-start">
-                    <label for="name2" class="form-label fw-semibold">Second Person's Name</label>
-                    <input type="text" class="form-control form-control-lg" id="name2" placeholder="e.g., Juliet" required>
-                </div>
-
-                <div class="d-grid gap-2">
-                    <button type="submit" class="btn btn-love btn-lg rounded-pill">
-                        Calculate Love %
-                    </button>
-                    <button type="button" id="resetBtn" class="btn btn-outline-secondary btn-sm rounded-pill d-none">
-                        Try Again
-                    </button>
-                </div>
-            </form>
-
-            <!-- Alert for Validation -->
-            <div id="errorAlert" class="alert alert-danger mt-3 d-none py-2 small" role="alert">
-                Please enter both names to calculate!
+            <div class="form-group mb-large">
+                <label for="name2">Second Person's Name</label>
+                <input type="text" id="name2" placeholder="e.g., Juliet" required>
             </div>
 
-            <!-- Result Section -->
-            <div id="resultSection" class="mt-4 pt-3 border-top d-none">
-                <h5 id="coupleTitle" class="fw-bold text-secondary mb-3"></h5>
-                
-                <div class="progress mb-3">
-                    <div id="loveProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" 
-                         role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-                        0%
-                    </div>
-                </div>
-
-                <p id="loveMessage" class="fw-semibold fs-5 text-dark mb-0"></p>
+            <div class="btn-group">
+                <button type="submit" class="btn-love">Calculate Random Love %</button>
+                <button type="button" id="resetBtn" class="btn-reset d-none">Clear Names</button>
             </div>
+        </form>
+
+        <!-- Validation Alert -->
+        <div id="errorAlert" class="alert-danger d-none" role="alert">
+            Please enter both names to calculate!
+        </div>
+
+        <!-- Result Section -->
+        <div id="resultSection" class="result-section d-none">
+            <h3 id="coupleTitle" class="couple-title"></h3>
+            
+            <div class="progress">
+                <div id="loveProgressBar" class="progress-bar" style="width: 0%;">0%</div>
+            </div>
+
+            <p id="loveMessage" class="love-message"></p>
         </div>
     </div>
 
-    <!-- Bootstrap 5 JS Bundle -->
-    <script src="https://jsdelivr.net"></script>
-
-    <!-- Custom JavaScript -->
     <script>
         document.getElementById('loveForm').addEventListener('submit', function(e) {
             e.preventDefault();
@@ -139,7 +264,6 @@
             const resultSection = document.getElementById('resultSection');
             const resetBtn = document.getElementById('resetBtn');
 
-            // Validate inputs
             if (!name1Input || !name2Input) {
                 errorAlert.classList.remove('d-none');
                 resultSection.classList.add('d-none');
@@ -148,26 +272,26 @@
 
             errorAlert.classList.add('d-none');
 
-            // Calculate deterministic percentage based on names
-            const percentage = calculateLovePercentage(name1Input, name2Input);
+            // Generate random percentage between 1 and 100
+            const percentage = Math.floor(Math.random() * 100) + 1;
 
-            // Display Results
             document.getElementById('coupleTitle').textContent = `${name1Input} ❤️ ${name2Input}`;
             resultSection.classList.remove('d-none');
             resetBtn.classList.remove('d-none');
 
             // Animate progress bar
             const progressBar = document.getElementById('loveProgressBar');
+            progressBar.style.transition = 'none';
             progressBar.style.width = '0%';
             progressBar.textContent = '0%';
 
-            setTimeout(() => {
-                progressBar.style.width = percentage + '%';
-                progressBar.setAttribute('aria-valuenow', percentage);
-                progressBar.textContent = percentage + '%';
-            }, 100);
+            void progressBar.offsetWidth;
 
-            // Set custom message based on score
+            progressBar.style.transition = 'width 0.8s ease-in-out';
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = percentage + '%';
+
+            // Display matching message
             const messageEl = document.getElementById('loveMessage');
             if (percentage >= 85) {
                 messageEl.textContent = "Soulmates! A match made in heaven! 💖";
@@ -180,27 +304,12 @@
             }
         });
 
-        // Reset Button Logic
         document.getElementById('resetBtn').addEventListener('click', function() {
             document.getElementById('loveForm').reset();
             document.getElementById('resultSection').classList.add('d-none');
             document.getElementById('errorAlert').classList.add('d-none');
             this.classList.add('d-none');
         });
-
-        // Deterministic algorithm so the same two names always get the same score
-        function calculateLovePercentage(name1, name2) {
-            // Sort names alphabetically so "Alice + Bob" equals "Bob + Alice"
-            const combined = [name1.toLowerCase(), name2.toLowerCase()].sort().join('');
-            let hash = 0;
-            
-            for (let i = 0; i < combined.length; i++) {
-                hash = combined.charCodeAt(i) + ((hash << 5) - hash);
-            }
-            
-            // Map hash to a number between 1 and 100
-            return Math.abs(hash % 100) + 1;
-        }
     </script>
 </body>
 </html>
